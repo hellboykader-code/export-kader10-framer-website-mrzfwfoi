@@ -1,0 +1,61 @@
+/* Zenta — après hydratation Framer : retire avis/partenaires, traduit le hero animé, ajoute jour+heure. */
+(function(){
+  var KILL=/^(Testimonials?|About Partners Wrap)$/;
+  var TESTI=/(best dental experience|used to dread|top-notch|found a dentist I trust|full restorative treatment)/i;
+  function main(){ return document.querySelector('main[data-framer-root]')||document.querySelector('main'); }
+  function topOfMain(el){ var m=main(); if(!m) return el; var p=el; while(p&&p.parentElement&&p.parentElement!==m) p=p.parentElement; return (p&&p.parentElement===m)?p:null; }
+  function hide(el){ if(el) el.style.display='none'; }
+  var SPLIT={
+    "Wecareaboutyoursmile.":"Nous prenons soin de votre sourire.",
+    "Wecareaboutyoursmile":"Nous prenons soin de votre sourire",
+    "Services":"Soins","Team":"Équipe","Contact":"Contact","AboutUs":"À propos",
+    "BookaVisit":"Prendre rendez-vous","MeetTheTeam":"Rencontrez l'équipe",
+    "MeetTheFounder":"Rencontrez la fondatrice","CurrentOffers":"Offres du moment",
+    "ServicesWeOffer":"Nos soins"
+  };
+  function fixSplit(){
+    document.querySelectorAll('h1,h2,h3,h4,p,a,div').forEach(function(el){
+      if(el.getAttribute('data-frfixed')==='1') return;
+      var leaves=[].filter.call(el.children,function(c){return c.tagName==='SPAN'&&c.children.length===0&&(c.textContent||'').length>=1&&(c.textContent||'').length<=20&&(c.textContent||'').indexOf(' ')<0;});
+      if(leaves.length<3) return;
+      var txt=leaves.map(function(s){return s.textContent;}).join('');
+      var key=txt.replace(/\s+/g,'');
+      while(key.length%2===0 && key.length>0 && key.slice(0,key.length/2)===key.slice(key.length/2)) key=key.slice(0,key.length/2);
+      var fr=SPLIT[key]; if(!fr) return;
+      var cs=window.getComputedStyle(leaves[0]);
+      var sp=document.createElement('span');
+      sp.textContent=fr; sp.style.color=cs.color; sp.style.fontFamily=cs.fontFamily;
+      sp.style.fontSize=cs.fontSize; sp.style.fontWeight=cs.fontWeight; sp.style.letterSpacing=cs.letterSpacing;
+      el.innerHTML=''; el.appendChild(sp); el.setAttribute('data-frfixed','1');
+    });
+  }
+  function addBooking(){
+    if(document.getElementById('zenta-booking')) return;
+    var form=document.querySelector('form'); if(!form) return;
+    var sub=form.querySelector('button[type="submit"],input[type="submit"],[data-framer-name="Submit"]')||form.lastElementChild;
+    var wrap=document.createElement('div'); wrap.id='zenta-booking';
+    wrap.innerHTML='<div class="zb-field"><label>Jour souhaité</label><input type="date"></div>'+
+      '<div class="zb-field"><label>Heure souhaitée</label><select>'+
+      '<option>09:00</option><option>10:00</option><option>11:00</option><option>14:00</option>'+
+      '<option>15:00</option><option>16:00</option><option>17:00</option></select></div>';
+    if(sub&&sub.parentElement) sub.parentElement.insertBefore(wrap,sub); else form.appendChild(wrap);
+  }
+  function apply(){
+    document.querySelectorAll('[data-framer-name]').forEach(function(el){
+      if(KILL.test((el.getAttribute('data-framer-name')||'').trim())){ hide(topOfMain(el)); hide(el); }
+    });
+    // cartes témoignage détectées par contenu
+    document.querySelectorAll('[data-framer-name],figure,blockquote').forEach(function(el){
+      if(el.offsetParent===null) return;
+      if(TESTI.test(el.textContent||'')){ hide(topOfMain(el)); }
+    });
+    fixSplit();
+    addBooking();
+    document.querySelectorAll('a[href*="framer.com"],a[href*="cerberus"]').forEach(function(a){ a.style.display='none'; });
+  }
+  function boot(){ apply(); [200,500,1000,1800,3000,5000].forEach(function(t){setTimeout(apply,t);});
+    var n=0,iv=setInterval(function(){apply(); if(++n>15)clearInterval(iv);},600);
+    try{ new MutationObserver(apply).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
