@@ -40,14 +40,16 @@
       '<option>15:00</option><option>16:00</option><option>17:00</option></select></div>';
     if(sub&&sub.parentElement) sub.parentElement.insertBefore(wrap,sub); else form.appendChild(wrap);
   }
+  function isHero(s){ var m=main(); return s && m && s===m.firstElementChild; }
+  function killSection(el){ var s=topOfMain(el); if(isHero(s)){ hide(el); return; } hide(s); hide(el); }
   function apply(){
     document.querySelectorAll('[data-framer-name]').forEach(function(el){
-      if(KILL.test((el.getAttribute('data-framer-name')||'').trim())){ hide(topOfMain(el)); hide(el); }
+      if(KILL.test((el.getAttribute('data-framer-name')||'').trim())){ killSection(el); }
     });
     // cartes témoignage détectées par contenu
     document.querySelectorAll('[data-framer-name],figure,blockquote').forEach(function(el){
       if(el.offsetParent===null) return;
-      if(TESTI.test(el.textContent||'')){ hide(topOfMain(el)); }
+      if(TESTI.test(el.textContent||'')){ killSection(el); }
     });
     fixSplit();
     addBooking();
