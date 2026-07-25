@@ -40,9 +40,17 @@
       '<option>15:00</option><option>16:00</option><option>17:00</option></select></div>';
     if(sub&&sub.parentElement) sub.parentElement.insertBefore(wrap,sub); else form.appendChild(wrap);
   }
+  var LOGO="/export-kader10-framer-website-mrzfwfoi/assets/framer/images/nlDAVGXHzl0E1n6jsEZKonrrg0.png";
+  function forceLogo(){
+    document.querySelectorAll('img[src*="nlDAVG"]').forEach(function(img){
+      if(img.getAttribute('srcset')) img.removeAttribute('srcset');
+      if((img.getAttribute('src')||'').indexOf('framerusercontent')>=0) img.setAttribute('src',LOGO);
+    });
+  }
   function isHero(s){ var m=main(); return s && m && s===m.firstElementChild; }
   function killSection(el){ var s=topOfMain(el); if(isHero(s)){ hide(el); return; } hide(s); hide(el); }
   function apply(){
+    forceLogo();
     document.querySelectorAll('[data-framer-name]').forEach(function(el){
       if(KILL.test((el.getAttribute('data-framer-name')||'').trim())){ killSection(el); }
     });
