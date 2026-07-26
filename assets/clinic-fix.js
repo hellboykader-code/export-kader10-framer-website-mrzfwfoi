@@ -2,6 +2,37 @@
 (function(){
   var KILL=/^(Testimonials?|About Partners Wrap)$/;
   var TESTI=/(best dental experience|used to dread|top-notch|found a dentist I trust|full restorative treatment)/i;
+  // masquage CSS robuste : FAQ + Offres (survit à l'hydratation)
+  function injectCSS(){
+    if(document.getElementById('zenta-fix-css')) return;
+    var css=[
+      '[data-framer-name="FAQ"]{display:none !important}',
+      '[data-framer-name="FAQ List"]{display:none !important}',
+      '[data-framer-name="Offers"]{display:none !important}',
+      '[data-framer-name*="Pricing"]{display:none !important}'
+    ].join('');
+    var st=document.createElement('style'); st.id='zenta-fix-css'; st.textContent=css;
+    (document.head||document.documentElement).appendChild(st);
+  }
+  // remplacer le TEXTE d'un élément sans casser ses <span> stylés
+  function setTxt(el,val){
+    var walk=function(n){for(var i=0;i<n.childNodes.length;i++){var c=n.childNodes[i];
+      if(c.nodeType===3 && c.nodeValue && c.nodeValue.trim()){c.nodeValue=val;
+        for(var j=i+1;j<n.childNodes.length;j++){var d=n.childNodes[j];
+          if(d.nodeType===3&&d.nodeValue&&d.nodeValue.trim()) d.nodeValue='';}
+        return true;}
+      if(c.nodeType===1 && walk(c))return true;}return false;};
+    if(!walk(el)) el.textContent=val;
+  }
+  var NAV={ 'About':'À propos','Services':'Soins','Team':'Équipe','Contact Us':'Contact','Contact us':'Contact' };
+  function fixNav(){
+    document.querySelectorAll('nav a, header a, [data-framer-name*="Nav"] a, [data-framer-name*="Menu"] a, [data-framer-name*="Header"] a').forEach(function(a){
+      var t=(a.textContent||'').replace(/\s+/g,' ').trim();
+      var h=a.getAttribute('href')||'';
+      if(t==='Offers'||t==='FAQ'||t==='Faq'||/#offers|#faq/i.test(h)){ (a.closest('li')||a).style.display='none'; a.style.display='none'; return; }
+      if(NAV[t]){ setTxt(a,NAV[t]); }
+    });
+  }
   function main(){ return document.querySelector('main[data-framer-root]')||document.querySelector('main'); }
   function topOfMain(el){ var m=main(); if(!m) return el; var p=el; while(p&&p.parentElement&&p.parentElement!==m) p=p.parentElement; return (p&&p.parentElement===m)?p:null; }
   function hide(el){ if(el) el.style.display='none'; }
@@ -50,7 +81,9 @@
   function isHero(s){ var m=main(); return s && m && s===m.firstElementChild; }
   function killSection(el){ var s=topOfMain(el); if(isHero(s)){ hide(el); return; } hide(s); hide(el); }
   function apply(){
+    injectCSS();
     forceLogo();
+    fixNav();
     document.querySelectorAll('[data-framer-name]').forEach(function(el){
       if(KILL.test((el.getAttribute('data-framer-name')||'').trim())){ killSection(el); }
     });
